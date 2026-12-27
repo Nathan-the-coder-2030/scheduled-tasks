@@ -1,38 +1,46 @@
-# To run and test the code you need to update 4 places:
-# 1. Change MY_EMAIL/MY_PASSWORD to your own details.
-# 2. Go to your email provider and make it allow less secure apps.
-# 3. Update the SMTP ADDRESS to match your email provider.
-# 4. Update birthdays.csv to contain today's month and day.
-# See the solution video in the 100 Days of Python Course for explainations.
-
-
-from datetime import datetime
-import pandas
+##################### Extra Hard Starting Project ######################
+import pandas as pd
+import datetime
 import random
 import smtplib
-import os
 
-# import os and use it to get the Github repository secrets
-MY_EMAIL = os.environ.get("MY_EMAIL")
-MY_PASSWORD = os.environ.get("MY_PASSWORD")
 
-today = datetime.now()
-today_tuple = (today.month, today.day)
+birthday=pd.read_csv("birthdays.csv")
+date=datetime.datetime.now()
+month=int(date.strftime("%m"))
+day=int(date.strftime("%d"))
 
-data = pandas.read_csv("birthdays.csv")
-birthdays_dict = {(data_row["month"], data_row["day"])                  : data_row for (index, data_row) in data.iterrows()}
-if today_tuple in birthdays_dict:
-    birthday_person = birthdays_dict[today_tuple]
-    file_path = f"letter_templates/letter_{random.randint(1, 3)}.txt"
-    with open(file_path) as letter_file:
-        contents = letter_file.read()
-        contents = contents.replace("[NAME]", birthday_person["name"])
 
-    with smtplib.SMTP("YOUR EMAIL PROVIDER SMTP SERVER ADDRESS") as connection:
-        connection.starttls()
-        connection.login(MY_EMAIL, MY_PASSWORD)
-        connection.sendmail(
-            from_addr=MY_EMAIL,
-            to_addrs=birthday_person["email"],
-            msg=f"Subject:Happy Birthday!\n\n{contents}"
-        )
+def random_file():
+    file_1 = open("letter_templates/letter_1.txt", "r")
+    file_2 = open("letter_templates/letter_2.txt", "r")
+    file_3 = open("letter_templates/letter_3.txt", "r")
+
+    all_files = [file_1, file_2, file_3]
+    return random.choice(all_files)
+
+my_email="myemail"
+my_password="mypasswords"
+
+for index,row in birthday.iterrows():
+    if row.month==month and row.day==day:
+
+        name=row["name"]
+        email=row["email"]
+        file = random_file()
+        updated_letter = file.read().replace("[NAME]", name)
+        file.close()
+        with smtplib.SMTP("smtp.gmail.com") as connection:
+            connection.starttls()
+            connection.login(my_email,my_password)
+            connection.sendmail(from_addr=my_email,to_addrs=row["email"],msg=updated_letter)
+
+        print(f"{updated_letter}\n")
+
+
+
+
+
+
+
+
